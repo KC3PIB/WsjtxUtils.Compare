@@ -1,62 +1,176 @@
-name: Build & Publish WsjtxUtils.Compare
+name: Build, test, and package
+
 on:
+  push:
+    branches: [main, development]
+  pull_request:
+  workflow_dispatch:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
-  release:
-    name: Release
-    strategy:
-      matrix:
-        kind: ['linux', 'windows', 'macOS']
-        include:
-          - kind: linux
-            os: ubuntu-latest
-            target: linux-x64
-          - kind: windows
-            os: windows-latest
-            target: win-x64
-          - kind: macOS
-            os: macos-latest
-            target: osx-x64
+  build:
+    name: Package ${{ matrix.rid }}
     runs-on: ${{ matrix.os }}
-    env:
-      DOTNET_NOLOGO: true
-      DOTNET_CLI_TELEMETRY_OPTOUT: true
-
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            rid: linux-x64
+          - os: ubuntu-24.04-arm
+            rid: linux-arm64
+          - os: ubuntu-24.04
+            rid: linux-arm
+            cross_build: true
+          - os: windows-2025
+            rid: win-x64
+          - os: windows-11-arm
+            rid: win-arm64
+          - os: macos-15
+            rid: osx-arm64
+          - os: macos-15-intel
+            rid: osx-x64
     steps:
-      - name: Checkout searchlight
-        uses: actions/checkout@v3
-
-      - name: Setup dotnet
-        uses: actions/setup-dotnet@v3
+      - uses: actions/checkout@v7.0.1
         with:
-          dotnet-version: '7.0.x'
-          include-prerelease: true
-
-      - name: Build searchlight
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run regression tests
+        if: '!matrix.cross_build'
+        env:
+          RID: ${{ matrix.rid }}
         shell: bash
         run: |
-          # Define some variables for things we need
-          tag=$(git describe --tags --abbrev=0)
-          release_name="wsjtxutils-compare-$tag-${{ matrix.target }}"
-
-          # Build everything
-          dotnet publish src/WsjtxUtils.Compare.Console/WsjtxUtils.Compare.Console.csproj --framework net7.0 --runtime "${{ matrix.target }}" --no-self-contained --version-suffix $tag -c Release -o "$release_name"
-
-          # Pack files
-          if [ "${{ matrix.target }}" == "win-x64" ]; then
-            7z a -tzip "${release_name}.zip" "./${release_name}/*"
-          else
-            tar czvf "${release_name}.tar.gz" "$release_name"
+          coverage=()
+          if [[ "$RID" == linux-x64 ]]; then
+            coverage=(--collect 'Code Coverage;Format=cobertura')
           fi
-
-          # Delete output directory
-          rm -r "$release_name"
-
-      - name: Publish
-        uses: softprops/action-gh-release@v1
+          dotnet test WsjtxUtils.Compare.sln -c Release -warnaserror \
+            --results-directory test-results --logger trx "${coverage[@]}"
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() && !matrix.cross_build }}
         with:
-          files: "wsjtxutils-compare*"
+          name: test-results-${{ matrix.rid }}
+          path: test-results/
+          if-no-files-found: error
+      - name: Publish self-contained application
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RID: ${{ matrix.rid }}
+        shell: bash
+        run: |
+          dotnet publish src/WsjtxUtils.Compare.Console -c Release -warnaserror \
+            --runtime "$RID" --self-contained true -o "dist/$RID"
+          cp LICENSE README.md CONTRIBUTING.md SECURITY.md "dist/$RID/"
+          cp -R docs "dist/$RID/"
+      - name: Archive and extract Windows package
+        if: runner.os == 'Windows'
+        env:
+          RID: ${{ matrix.rid }}
+        shell: pwsh
+        run: |
+          $archive = "wsjtxutils-compare-$env:RID.zip"
+          Compress-Archive -Path "dist/$env:RID/*" -DestinationPath $archive
+          Expand-Archive -Path $archive -DestinationPath extracted
+      - name: Archive and extract Unix package
+        if: runner.os != 'Windows'
+        env:
+          RID: ${{ matrix.rid }}
+        shell: bash
+        run: |
+          archive="wsjtxutils-compare-$RID.tar.gz"
+          tar -czf "$archive" -C "dist/$RID" .
+          mkdir extracted
+          tar -xzf "$archive" -C extracted
+      - name: Verify extracted package
+        timeout-minutes: 2
+        env:
+          RID: ${{ matrix.rid }}
+        shell: bash
+        run: |
+          test -s extracted/LICENSE
+          test -s extracted/README.md
+          test -s extracted/config.json
+          app=./extracted/WsjtxUtils.Compare.Console
+          case "$RID" in
+            win-*) app="$app.exe"; sqlite=e_sqlite3.dll ;;
+            osx-*) sqlite=libe_sqlite3.dylib ;;
+            linux-*) sqlite=libe_sqlite3.so ;;
+          esac
+          test -s "extracted/$sqlite"
+          test -x "$app"
+          if [[ "$RID" == linux-arm ]]; then
+            for binary in "$app" extracted/libcoreclr.so "extracted/$sqlite"; do
+              file "$binary" | grep -q 'ELF 32-bit.*ARM'
+            done
+            exit 0
+          fi
+          "$app" --help
+          mkdir smoke-session
+          cp tests/report/fixture.jsonl smoke-session/observations.jsonl
+          "$app" report smoke-session
+          test -s smoke-session/report.html
+          test -s smoke-session/receptions-v1.csv
+          cmp tests/report/fixture.jsonl smoke-session/observations.jsonl
+          options=(--Server:Address=127.0.0.1 --Server:Port=32377 --OutputDirectory=smoke-captures)
+          "$app" check "${options[@]}"
+          "$app" --CaptureDuration=00:00:01 "${options[@]}"
+          sessions=(smoke-captures/*)
+          test "${#sessions[@]}" -eq 1
+          test -s "${sessions[0]}/observations.jsonl"
+          grep -q 'UDP capture diagnostics' "${sessions[0]}/report.html"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: wsjtxutils-compare-${{ matrix.rid }}
+          path: wsjtxutils-compare-${{ matrix.rid }}.*
+          if-no-files-found: error
+          compression-level: 0
+
+  package-checks:
+    name: Package checks
+    if: ${{ always() }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    env:
+      BUILD_RESULT: ${{ needs.build.result }}
+    steps:
+      - name: Require all package jobs to pass
+        run: test "$BUILD_RESULT" = success
+
+  release-report-checks:
+    if: github.event_name == 'release'
+    uses: ./.github/workflows/report.yml
+
+  attach-release-assets:
+    if: github.event_name == 'release'
+    needs: [package-checks, release-report-checks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: wsjtxutils-compare-*
+          merge-multiple: true
+      - name: Upload archives and checksums to the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          archives=(
+            wsjtxutils-compare-win-{x64,arm64}.zip
+            wsjtxutils-compare-osx-{x64,arm64}.tar.gz
+            wsjtxutils-compare-linux-{x64,arm64,arm}.tar.gz
+          )
+          sha256sum "${archives[@]}" > SHA256SUMS.txt
+          gh release upload "$RELEASE_TAG" "${archives[@]}" SHA256SUMS.txt

@@ -1,32 +1,20 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-title: ''
-labels: ''
-assignees: ''
-
+about: Report an issue with capture, setup, or a generated report
+labels: bug
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+## What happened
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+Describe what you expected and what happened instead. Include the steps or command needed to reproduce it and any relevant error message.
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+## Environment
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+- Compare version
+- OS and CPU architecture
+- WSJT-X version and mode, if relevant
+- TUI, CLI, or browser and version, as applicable
 
-**Desktop (please complete the following information):**
- - OS: [e.g. iOS]
- - Browser [e.g. chrome, safari]
- - Version [e.g. 22]
+## Example
 
-**Additional context**
-Add any other context about the problem here.
+If you can reproduce the issue with a small capture, share a synthetic or redacted example. Remove sensitive IP addresses, station details, local paths, and notes before attaching a journal, screenshot, or report. Report suspected vulnerabilities through [private reporting](https://github.com/KC3PIB/WsjtxUtils.Compare/security/advisories/new).

@@ -1,0 +1,37 @@
+name: Check report assets and interactions
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: Report checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: tests/report/package-lock.json
+      - run: dotnet build WsjtxUtils.Compare.sln -c Release -warnaserror
+      - run: npm ci --ignore-scripts
+        working-directory: tests/report
+      - run: npm run format
+        working-directory: tests/report
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+        working-directory: tests/report
+      - run: npm test
+        working-directory: tests/report

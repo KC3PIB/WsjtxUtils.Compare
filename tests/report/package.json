@@ -1,0 +1,13 @@
+{
+    "name": "wsjtx-compare-report-checks",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "format": "prettier --tab-width 4 --print-width 110 --check \"../../src/WsjtxUtils.Compare.Common/ReportAssets/*.{css,js}\" package.json \"*.mjs\"",
+        "test": "node report-check.mjs"
+    },
+    "devDependencies": {
+        "playwright": "1.65.2",
+        "prettier": "3.10.2"
+    }
+}
