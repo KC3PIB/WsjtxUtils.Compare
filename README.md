@@ -138,12 +138,6 @@ npx playwright install chromium
 npm test
 ```
 
-### CI and release candidate packaging
-
-Pull requests run the .NET suite on native Windows, macOS, and Linux runners and the report checks in Chromium. The packaging workflow uploads archives and test results to the Actions run. The Linux x64 test artifact includes Cobertura coverage. Use **Run workflow** in GitHub Actions to prepare the same archives on a branch without publishing a release.
-
-When the release candidate is published as a GitHub prerelease, the workflow builds the tagged source. After the package matrix and Chromium checks pass, it attaches the seven archives and `SHA256SUMS.txt` to the prerelease. Verify the archive with the corresponding SHA-256 entry. The macOS archives are distributed without Apple notarization.
-
 ## Contributing
 
 See the [contribution guide](CONTRIBUTING.md) to build, test, or submit a change. Report suspected vulnerabilities through the [security policy](SECURITY.md).
