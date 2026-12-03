@@ -15,6 +15,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		README.md = README.md
 	EndProjectSection
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WsjtxUtils.Compare.Tests", "tests\WsjtxUtils.Compare.Tests\WsjtxUtils.Compare.Tests.csproj", "{B4928501-F94E-4AC2-B12F-B8612E932283}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -29,9 +31,16 @@ Global
 		{ABD361B6-5C8E-49EA-B1B5-0CB89D6D801F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{ABD361B6-5C8E-49EA-B1B5-0CB89D6D801F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{ABD361B6-5C8E-49EA-B1B5-0CB89D6D801F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B4928501-F94E-4AC2-B12F-B8612E932283}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4928501-F94E-4AC2-B12F-B8612E932283}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4928501-F94E-4AC2-B12F-B8612E932283}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4928501-F94E-4AC2-B12F-B8612E932283}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{B4928501-F94E-4AC2-B12F-B8612E932283} = {88FF3276-9DC6-40B8-95FD-A18AC5D74F1D}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D89F585D-7266-4F2C-9DB0-904A85B2E8FC}

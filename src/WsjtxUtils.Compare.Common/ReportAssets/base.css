@@ -1,0 +1,168 @@
+/* Shared page and table layout for both report types. */
+:root {
+    font:
+        100%/1.5 "Helvetica Neue",
+        Helvetica,
+        Arial,
+        sans-serif;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+}
+.shell {
+    max-width: 70rem;
+    margin: auto;
+    padding-inline: clamp(1rem, 4vw, 3rem);
+}
+h1,
+h2,
+h3,
+p,
+dd,
+th {
+    overflow-wrap: anywhere;
+}
+h1 {
+    font-size: clamp(1.8rem, 6vw, 3.3rem);
+    line-height: 1.12;
+    margin: 0.3em 0;
+}
+h2 {
+    font-size: 1.65rem;
+    line-height: 1.2;
+    margin: 0 0 0.8rem;
+}
+h3 {
+    margin: 1.35rem 0 0.45rem;
+}
+p {
+    margin: 0.4rem 0 0.9rem;
+}
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+}
+a {
+    color: var(--accent);
+}
+nav a {
+    color: inherit;
+    text-underline-offset: 0.22em;
+    padding-block: 0.4rem;
+}
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+main {
+    padding-block: 1.4rem 3rem;
+}
+section {
+    margin-block: 1rem;
+    scroll-margin-top: 1rem;
+}
+.metrics,
+.receivers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 0.7rem;
+}
+.receivers {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.metrics div,
+.receivers article {
+    border-top: 1px solid var(--line);
+    padding: 0.7rem 0;
+    min-width: 0;
+}
+.metrics dd {
+    font-variant-numeric: tabular-nums;
+    font-size: 1.32rem;
+    font-weight: 700;
+}
+dt,
+.muted {
+    color: var(--muted);
+}
+dd {
+    margin: 0;
+    white-space: pre-wrap;
+}
+article dl > div {
+    margin: 0.5rem 0;
+}
+article h3 {
+    margin: 0;
+}
+details {
+    border-top: 1px solid var(--line);
+    padding: 0.5rem 0;
+    margin-top: 0.4rem;
+}
+summary {
+    cursor: pointer;
+    font-weight: 650;
+    padding-block: 0.35rem;
+}
+.table-wrap {
+    overflow-x: auto;
+    margin: 0.7rem 0 1rem;
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 27rem;
+    font-variant-numeric: tabular-nums;
+}
+caption {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 650;
+    padding: 0.2rem 0 0.4rem;
+}
+th,
+td {
+    text-align: start;
+    border-bottom: 1px solid var(--line);
+    padding: 0.48rem 0.55rem;
+}
+thead th {
+    background: var(--plot);
+    overflow-wrap: normal;
+}
+tbody th {
+    font-weight: 550;
+}
+td {
+    min-width: 3rem;
+}
+.bars {
+    list-style: none;
+    padding: 0;
+    max-width: 36rem;
+}
+.bars li {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(1rem, 1fr) minmax(2.5rem, auto);
+    gap: 0.55rem;
+    align-items: center;
+    margin: 0.3rem 0;
+}
+.bar {
+    background: var(--plot);
+    height: 0.75rem;
+    border-radius: 2px;
+}
+.bar span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+}

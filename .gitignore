@@ -348,3 +348,12 @@ MigrationBackup/
 
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
+
+# Local capture outputs
+/sessions/
+
+# Local IDE metadata, releases, and capture scratch files
+.DS_Store
+/.idea/
+/dist/
+/work/
